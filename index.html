@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Su Döngüsü ve Madde Halleri</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+  body { background: linear-gradient(-45deg, #2193b0, #6dd5ed, #0ea5e9, #38bdf8); background-size: 400% 400%; animation: gradientBG 15s ease infinite; min-height: 100vh; padding: 24px; }
+  @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+  .kap { max-width: 780px; margin: 0 auto; }
+  h1 { color: #fff; text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  p.alt { color: #e3f6ff; text-align: center; margin-bottom: 18px; }
+  .sekme { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .sekme button { padding: 9px 16px; border: 1px solid rgba(255,255,255,0.4); border-radius: 20px; background: rgba(255,255,255,0.25); backdrop-filter: blur(8px); color: #fff; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .sekme button:hover { background: rgba(255,255,255,0.4); }
+  .sekme button.aktif { background: #14688a; border-color: #14688a; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+  .gizli { display: none; }
+  .hafiza { background: linear-gradient(135deg, #fef9c3, #fde68a); border-left: 5px solid #f97316; border-radius: 10px; padding: 14px 16px; margin: 12px 0; color: #78350f; line-height: 1.7; }
+  .hafiza b { color: #c2410c; }
+  .kart { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 20px; padding: 24px; box-shadow: 0 14px 40px rgba(0,0,0,.2); margin-bottom: 18px; }
+  h2 { color: #14688a; margin-bottom: 14px; }
+  h3 { color: #14688a; margin: 14px 0 8px; font-size: 16px; }
+  p.detay { color: #444; line-height: 1.75; margin-bottom: 10px; }
+  .termo { text-align: center; }
+  .sicaklik { font-size: 44px; font-weight: 800; margin: 6px 0; color: #14688a; }
+  input[type=range] { width: 100%; margin: 12px 0; accent-color: #2193b0; }
+  .hal { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 64px; height: 100px; }
+  .hal .ad { font-size: 22px; font-weight: 800; color: #14688a; }
+  .durum { background: #e3f6ff; border-radius: 12px; padding: 14px; color: #14688a; font-weight: 600; line-height: 1.6; margin-top: 10px; }
+  .parcaciklar { display: grid; gap: 4px; justify-content: center; margin: 10px auto; min-height: 80px; }
+  .p { width: 15px; height: 15px; border-radius: 50%; background: #2193b0; transition: 0.3s; }
+  .p.titre { animation: titre 0.5s ease infinite alternate; }
+  @keyframes titre { from { transform: translate(0,0); } to { transform: translate(3px,-3px); } }
+  .tanecikBilgi { background: #f0fbff; border-radius: 12px; padding: 14px; margin-top: 12px; color: #333; line-height: 1.7; font-size: 14px; }
+  .tanecikBilgi ul { margin-left: 18px; margin-top: 6px; }
+  .ozellikTablo { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  .ozellikTablo th, .ozellikTablo td { border: 2px solid #b3e5fc; padding: 12px; text-align: center; }
+  .ozellikTablo th { background: #14688a; color: #fff; }
+  .ozellikTablo td { background: #f0fbff; color: #333; }
+  .ozellikTablo tr:hover td { background: #dbeafe; }
+  .kati { color: #0284c7; font-weight: 700; }
+  .sivi { color: #0ea5e9; font-weight: 700; }
+  .gaz { color: #38bdf8; font-weight: 700; }
+  .maddeKutu { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  @media(max-width:520px){ .maddeKutu{ grid-template-columns:1fr; } }
+  .maddeAlt { background: #f0fbff; border-radius: 12px; padding: 16px; border-left: 4px solid #14688a; }
+  .maddeAlt h4 { color: #14688a; margin-bottom: 8px; }
+  .maddeAlt ul { margin-left: 16px; font-size: 14px; color: #444; line-height: 1.7; }
+  .yogunlukDemo { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 16px 0; flex-wrap: wrap; }
+  .yogunKutu { text-align: center; padding: 20px; border-radius: 16px; min-width: 140px; cursor: pointer; transition: 0.2s; }
+  .yogunKutu:hover { transform: scale(1.05); }
+  .yogunKutu .e { font-size: 48px; }
+  .yogunKutu .lbl { font-weight: 800; color: #14688a; margin-top: 8px; }
+  .yogunKutu .deger { font-size: 13px; color: #666; margin-top: 4px; }
+  .suKutu { background: #dbeafe; border: 2px solid #3b82f6; }
+  .buzKutu { background: #e0f2fe; border: 2px solid #7dd3fc; }
+  .yogunAciklama { background: #f0fdf4; border-radius: 12px; padding: 14px; font-size: 14px; color: #166534; line-height: 1.7; }
+  .degisim { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 6px; text-align: center; margin: 10px 0; }
+  @media(max-width:520px){ .degisim{ grid-template-columns:1fr; } .ok{ flex-direction:row !important; justify-content:center; } }
+  .hbox { background: #f0fbff; border: 2px solid #b3e5fc; border-radius: 12px; padding: 12px 6px; }
+  .hbox .e { font-size: 30px; } .hbox .h { font-weight: 800; color: #14688a; font-size: 14px; }
+  .ok { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #0277bd; font-weight: 700; }
+  .ornekler { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .ornek { background: #f0fbff; border-radius: 10px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; transition: 0.2s; }
+  .ornek:hover { background: #dbeafe; }
+  .ornek .e { font-size: 24px; flex-shrink: 0; }
+  .ornek .ad2 { font-weight: 700; color: #14688a; }
+  .ornek .ac { font-size: 13px; color: #555; margin-top: 4px; line-height: 1.5; }
+  .ornek .etiket { display: inline-block; background: #2193b0; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-top: 4px; }
+  .adimlar { display: flex; flex-direction: column; gap: 10px; }
+  .adim { display: flex; gap: 12px; align-items: flex-start; background: #f0fbff; border-radius: 12px; padding: 12px; }
+  .adim .e { font-size: 28px; flex-shrink: 0; }
+  .adim b { color: #14688a; }
+  .adim p { color: #444; margin-top: 4px; line-height: 1.6; font-size: 14px; }
+  .quizKart { background: rgba(255,255,255,0.9); border-radius: 20px; padding: 24px; box-shadow: 0 14px 40px rgba(0,0,0,.2); margin-bottom: 18px; }
+  .ust { display: flex; justify-content: space-between; font-weight: 700; color: #14688a; margin-bottom: 14px; }
+  .soru { font-size: 18px; font-weight: 700; color: #2b2b2b; margin-bottom: 14px; line-height: 1.4; }
+  .secenekler { display: flex; flex-direction: column; gap: 8px; }
+  .secenekler button { padding: 12px; border: 2px solid #b3e5fc; background: #f0fbff; color: #2b2b2b; border-radius: 12px; text-align: left; cursor: pointer; font-size: 15px; }
+  .secenekler button:hover { border-color: #14688a; }
+  .secenekler button.dogru { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .secenekler button.yanlis { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .quizAciklama { margin-top: 12px; padding: 12px; background: #f0fdf4; border-radius: 10px; font-size: 14px; color: #166534; line-height: 1.6; display: none; }
+  .quizAciklama.goster { display: block; }
+  .btn { margin-top: 14px; width: 100%; background: #14688a; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .bitis { text-align: center; }
+  .bitis .skor { font-size: 42px; font-weight: 800; color: #14688a; }
+  .hafizaSayfa .kart { background: rgba(255,255,255,0.9); border-radius: 18px; padding: 20px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .hafizaSayfa h3 { color: #14688a; margin-bottom: 8px; }
+  .hafizaSayfa p { color: #444; line-height: 1.75; }
+  .svgDongu { width: 100%; max-width: 700px; margin: 16px auto; display: block; cursor: pointer; }
+  .svgDongu .adim { transition: 0.2s; }
+  .svgDongu .adim:hover { filter: brightness(1.15); }
+  .donguDetay { background: #f0fbff; border-radius: 12px; padding: 14px; margin-top: 12px; font-size: 14px; color: #14688a; line-height: 1.7; min-height: 50px; }
+  .karisimGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  @media(max-width:520px){ .karisimGrid{ grid-template-columns:1fr; } }
+  .karisimAlt { background: #f0fbff; border-radius: 12px; padding: 16px; border-left: 4px solid #14688a; }
+  .karisimAlt h4 { color: #14688a; margin-bottom: 8px; }
+  .ayirmaTablo { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .ayirmaTablo th, .ayirmaTablo td { border: 2px solid #b3e5fc; padding: 10px; text-align: left; }
+  .ayirmaTablo th { background: #14688a; color: #fff; }
+  .noktaTablo { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  .noktaTablo th, .noktaTablo td { border: 2px solid #b3e5fc; padding: 10px; text-align: center; }
+  .noktaTablo th { background: #14688a; color: #fff; }
+  .genlesmeKutu { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  @media(max-width:520px){ .genlesmeKutu{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <div class="kap">
+    <h1>💧 Su Döngüsü ve Madde Halleri</h1>
+    <p class="alt">Sıcaklığı değiştir, hal değişimlerini keşfet, özellikleri karşılaştır!</p>
+
+    <div class="sekme">
+      <button id="sekOgren" class="aktif">📖 Öğren</button>
+      <button id="sekKarisim">🔀 Karışım Türleri</button>
+      <button id="sekOzellik">📈 Özellikler Tablosu</button>
+      <button id="sekHafiza">🧠 Hafıza Tüyoları</button>
+      <button id="sekQuiz">🎯 Mini Quiz (20 Soru)</button>
+    </div>
+
+    <div id="ogrenAlani">
+      <div class="kart">
+        <h2>🌡️ Maddenin Halleri</h2>
+        <p class="detay">Madde üç temel halde bulunur: <b>katı</b>, <b>sıvı</b> ve <b>gaz</b>. Sıcaklık değiştikçe madde bu haller arasında geçiş yapabilir. Kaydırıcıyı hareket ettirerek suyun farklı hallerini gözlemle!</p>
+        <div class="termo">
+          <div class="sicaklik" id="sicaklikYazi">25°C</div>
+          <input type="range" id="slider" min="-30" max="130" value="25">
+          <div class="hal" id="hal"></div>
+          <div class="parcaciklar" id="parcaciklar"></div>
+          <div class="durum" id="durum"></div>
+          <div class="tanecikBilgi" id="tanecikBilgi"></div>
+        </div>
+      </div>
+
+      <div class="kart">
+        <h2>🧪 Saf Madde ve Karışım (Basit)</h2>
+        <div class="maddeKutu">
+          <div class="maddeAlt">
+            <h4>✅ Saf Madde</h4>
+            <p style="font-size:14px;color:#444;margin-bottom:8px">Tek tür tanecikten oluşur. Başka madde içermez.</p>
+            <ul>
+              <li><b>Su (H₂O):</b> Sadece su tanecikleri</li>
+              <li><b>Altın:</b> Sadece altın atomları</li>
+              <li><b>Oksijen gazı:</b> Sadece oksijen molekülleri</li>
+              <li><b>Tuz (NaCl):</b> Sadece tuz tanecikleri</li>
+            </ul>
+          </div>
+          <div class="maddeAlt">
+            <h4>🔀 Karışım</h4>
+            <p style="font-size:14px;color:#444;margin-bottom:8px">İki veya daha fazla saf maddenin bir araya gelmesidir. Kimyasal olarak birleşmez.</p>
+            <ul>
+              <li><b>Deniz suyu:</b> Su + tuz</li>
+              <li><b>Hava:</b> Azot + oksijen + diğer gazlar</li>
+              <li><b>Çay:</b> Su + şeker + aroma</li>
+              <li><b>Toprak:</b> Kum + kil + su + organik madde</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hafiza">🧠 <b>"Saf = Tek, Karışım = Karışık!"</b> — Saf maddede tek tür tanecik, karışımda birden fazla madde bir arada (ayrılabilir).</div>
+      </div>
+
+      <div class="kart">
+        <h2>⚖️ Yoğunluk — Basit Kavram</h2>
+        <p class="detay"><b>Yoğunluk</b>, bir maddenin ne kadar "sıkı" olduğunu gösterir. Aynı hacimde daha ağır madde daha yoğundur. Suyun yoğunluğu <b>1 g/cm³</b> (referans değer) kabul edilir.</p>
+        <div class="yogunlukDemo">
+          <div class="yogunKutu suKutu" id="suKutu">
+            <div class="e">💧</div>
+            <div class="lbl">Su (Sıvı)</div>
+            <div class="deger">Yoğunluk ≈ 1,0</div>
+          </div>
+          <div style="font-size:28px;color:#14688a">vs</div>
+          <div class="yogunKutu buzKutu" id="buzKutu">
+            <div class="e">🧊</div>
+            <div class="lbl">Buz (Katı)</div>
+            <div class="deger">Yoğunluk ≈ 0,9</div>
+          </div>
+        </div>
+        <div class="yogunAciklama" id="yogunAciklama">
+          <b>🧊 Buz neden suda yüzer?</b> Buz, sudan daha az yoğundur (0,9 &lt; 1,0). Aynı hacimde buz, sudan daha hafiftir — bu yüzden yüzer! Donunca su genleşir ve tanecikler arası mesafe artar.
+        </div>
+        <div class="hafiza" style="margin-top:12px">🧠 <b>"Su = 1, Buz = 0,9 → Buz yüzer!"</b> — Yoğunluk küçük olan üstte kalır.</div>
+      </div>
+
+      <div class="kart">
+        <h2>🔄 Hal Değişimleri</h2>
+        <div class="degisim">
+          <div class="hbox"><div class="e">🧊</div><div class="h">KATI</div></div>
+          <div class="ok"><span>➡️ Erime</span><span>⬅️ Donma</span></div>
+          <div class="hbox"><div class="e">💧</div><div class="h">SIVI</div></div>
+          <div class="ok"><span>➡️ Buharlaşma</span><span>⬅️ Yoğuşma</span></div>
+          <div class="hbox"><div class="e">💨</div><div class="h">GAZ</div></div>
+        </div>
+        <div class="durum" style="margin-top:14px">
+          <b>Erime:</b> Katı → Sıvı (ısı <b>alır</b>) &nbsp;•&nbsp; <b>Donma:</b> Sıvı → Katı (ısı <b>verir</b>)<br>
+          <b>Buharlaşma:</b> Sıvı → Gaz (ısı <b>alır</b>) &nbsp;•&nbsp; <b>Yoğuşma:</b> Gaz → Sıvı (ısı <b>verir</b>)<br>
+          <b>Süblimleşme:</b> Katı → Gaz (ısı alır, ör: naftalin) &nbsp;•&nbsp; <b>Kırağılaşma:</b> Gaz → Katı (ısı verir)
+        </div>
+        <div class="hafiza">🧠 <b>EDYB:</b> Erime, Donma, Yoğuşma, Buharlaşma &nbsp;|&nbsp; <b>Isı kuralı:</b> İleri giderken al ☀️, geri gelirken ver ❄️</div>
+      </div>
+
+      <div class="kart">
+        <h2>🔍 Günlük Hayattan Örnekler</h2>
+        <div class="ornekler" id="ornekler"></div>
+      </div>
+
+      <div class="kart">
+        <h2>🌍 Su Döngüsü — İnteraktif Diyagram</h2>
+        <p class="detay">Su Dünya'da sürekli dolaşır. Diyagramdaki adımlara tıkla!</p>
+        <svg class="svgDongu" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+          <rect width="700" height="320" fill="#e0f7fa" rx="12"/>
+          <circle cx="620" cy="50" r="35" fill="#ffd54f" stroke="#ff9800" stroke-width="2"/>
+          <text x="620" y="55" text-anchor="middle" font-size="11" fill="#333">☀️ Güneş</text>
+          <rect x="0" y="240" width="700" height="80" fill="#0288d1"/>
+          <text x="350" y="290" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">🌊 Deniz / Göl / Nehir</text>
+          <rect x="80" y="180" width="120" height="60" fill="#66bb6a" rx="8"/>
+          <text x="140" y="215" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">🌳 Bitki</text>
+          <g class="adim" data-dongu="buhar" style="cursor:pointer">
+            <path d="M200 230 Q250 150 350 100" stroke="#ff9800" stroke-width="3" fill="none" stroke-dasharray="8,4"/>
+            <circle cx="350" cy="100" r="28" fill="#fff3e0" stroke="#ff9800" stroke-width="2"/>
+            <text x="350" y="95" text-anchor="middle" font-size="10" font-weight="bold">1.Buharlaşma</text>
+            <text x="350" y="108" text-anchor="middle" font-size="9">💨</text>
+          </g>
+          <g class="adim" data-dongu="yogus" style="cursor:pointer">
+            <ellipse cx="450" cy="70" rx="80" ry="30" fill="#fff" stroke="#90caf9" stroke-width="2" opacity="0.9"/>
+            <text x="450" y="75" text-anchor="middle" font-size="11" font-weight="bold">2.Yoğuşma ☁️</text>
+          </g>
+          <g class="adim" data-dongu="yagis" style="cursor:pointer">
+            <path d="M420 100 L410 180 M450 100 L450 180 M480 100 L490 180" stroke="#1565c0" stroke-width="2"/>
+            <text x="450" y="195" text-anchor="middle" font-size="11" font-weight="bold">3.Yağış 🌧️</text>
+          </g>
+          <g class="adim" data-dongu="topla" style="cursor:pointer">
+            <path d="M350 240 Q300 220 200 240" stroke="#0288d1" stroke-width="2" fill="none"/>
+            <text x="280" y="255" text-anchor="middle" font-size="11" font-weight="bold">4.Toplanma 🏞️</text>
+          </g>
+          <g class="adim" data-dongu="trans" style="cursor:pointer">
+            <path d="M140 180 L140 230" stroke="#4caf50" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="60" y="200" font-size="10" font-weight="bold">Transpirasyon</text>
+          </g>
+        </svg>
+        <div class="donguDetay" id="donguDetay">Diyagramdaki adımlara tıkla — detaylı açıklama gör!</div>
+        <div class="hafiza">🧠 <b>"BYYT"</b> — Buharlaşma → Yoğuşma → Yağış → Toplanma</div>
+      </div>
+
+      <div class="kart">
+        <h2>📏 Genleşme ve Daralma</h2>
+        <p class="detay">Madde ısıtılınca <b>genleşir</b> (büyür), soğutulunca <b>daralır</b> (küçülür). Tanecikler arası mesafe değişir.</p>
+        <div class="genlesmeKutu">
+          <div class="maddeAlt">
+            <h4>☀️ Genleşme (Isıtılınca)</h4>
+            <ul>
+              <li>Tanecikler daha hızlı hareket eder</li>
+              <li>Aralarındaki mesafe artar → hacim büyür</li>
+              <li><b>Örnek:</b> Demir köprüde yazın genleşir (oyuk bırakılır)</li>
+              <li><b>Örnek:</b> Sıcak hava balonu yükselir</li>
+            </ul>
+          </div>
+          <div class="maddeAlt">
+            <h4>❄️ Daralma (Soğutulunca)</h4>
+            <ul>
+              <li>Tanecikler yavaşlar, mesafe azalır</li>
+              <li>Hacim küçülür</li>
+              <li><b>Örnek:</b> Soğuk su musluğu daralır (donma riski)</li>
+              <li><b>İstisna:</b> Su 4°C'den 0°C'ye soğurken hafif genleşir — buz yüzer!</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hafiza">🧠 <b>"Isıt = Genleş, Soğut = Daral!"</b> — Su donunca istisna: genleşir (buz yüzer).</div>
+      </div>
+    </div>
+
+    <div id="karisimAlani" class="gizli">
+      <div class="kart">
+        <h2>🔀 Karışım Türleri</h2>
+        <div class="karisimGrid">
+          <div class="karisimAlt">
+            <h4>✅ Homojen Karışım (Düzenli)</h4>
+            <p>Her yerde aynı görünür — tek tip karışım. Ayırmak zordur.</p>
+            <ul>
+              <li><b>Şekerli su:</b> Şeker tamamen erir, görünmez</li>
+              <li><b>Tuzlu su:</b> Tuz suya dağılır</li>
+              <li><b>Hava:</b> Azot + oksijen (gaz karışımı)</li>
+              <li><b>Alkol + su:</b> İçeceklerde</li>
+            </ul>
+          </div>
+          <div class="karisimAlt">
+            <h4>🔲 Heterojen Karışım (Düzensiz)</h4>
+            <p>Farklı fazlar görünür — parçacıklar dağılmamış.</p>
+            <ul>
+              <li><b>Salata:</b> Sebzeler ayrı ayrı görünür</li>
+              <li><b>Toprak:</b> Kum, kil, su karışık</li>
+              <li><b>Yağ + su:</b> Birbirine karışmaz</li>
+              <li><b>Demir + toz:</b> Mıknatısla ayrılır</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hafiza">🧠 <b>"Homojen = Hepsi One (aynı görünür)"</b> &nbsp;|&nbsp; <b>"Heterojen = Hepsi farklı (ayrı ayrı görünür)"</b></div>
+
+        <h3>🔧 Ayırma Yöntemleri</h3>
+        <table class="ayirmaTablo">
+          <tr><th>Yöntem</th><th>Nasıl Çalışır?</th><th>Örnek</th></tr>
+          <tr><td><b>🔽 Süzme (Filtrasyon)</b></td><td>Katı parçacıklar süzgeçten geçmez</td><td>Çamurlu su → temiz su + tortu</td></tr>
+          <tr><td><b>☀️ Buharlaştırma</b></td><td>Sıvı buharlaşır, katı kalır</td><td>Tuzlu su → tuz + su buharı</td></tr>
+          <tr><td><b>🧲 Mıknatıs</b></td><td>Manyetik maddeleri çeker</td><td>Demir tozu + kum → demir ayrılır</td></tr>
+          <tr><td><b>🌡️ Damıtma</b></td><td>Kaynama noktası farkıyla ayırma</td><td>Alkol + su karışımı</td></tr>
+          <tr><td><b>⏳ Dekantasyon</b></td><td>Yoğunluk farkı — çökelme beklenir</td><td>Yağ + su — yağ üstte kalır</td></tr>
+        </table>
+        <div class="hafiza">🧠 <b>"Süz = Katı ayır, Buharlaştır = Sıvı git, Mıknatıs = Demir çek!"</b></div>
+
+        <h3>📝 Çalışılmış Örnekler</h3>
+        <div class="ornek" style="cursor:default"><span class="e">🧂</span><div><div class="ad2">Tuzlu su nasıl ayrılır?</div><div class="ac">Buharlaştırma: Su buharlaşır, tuz geride kalır. Deniz suyundan tuz elde edilir.</div></div></div>
+        <div class="ornek" style="cursor:default"><span class="e">🧲</span><div><div class="ad2">Demir + kum karışımı?</div><div class="ac">Mıknatıs: Demir mıknatısa yapışır, kum kalır. Fiziksel ayırma — kimyasal değişim yok.</div></div></div>
+      </div>
+    </div>
+
+    <div id="ozellikAlani" class="gizli">
+      <div class="kart">
+        <h2>📈 Katı / Sıvı / Gaz Özellikleri Tablosu</h2>
+        <p class="detay">Üç hal arasındaki farkları karşılaştır. Ortaokul seviyesinde bilmen gereken temel özellikler:</p>
+        <table class="ozellikTablo">
+          <tr>
+            <th>Özellik</th>
+            <th class="kati">🧊 Katı</th>
+            <th class="sivi">💧 Sıvı</th>
+            <th class="gaz">💨 Gaz</th>
+          </tr>
+          <tr>
+            <td><b>Tanecik aralığı</b></td>
+            <td>Çok yakın</td>
+            <td>Yakın</td>
+            <td>Çok uzak</td>
+          </tr>
+          <tr>
+            <td><b>Tanecik hareketi</b></td>
+            <td>Sadece titreşir (yerinde)</td>
+            <td>Kayarak akar</td>
+            <td>Çok hızlı, rastgele</td>
+          </tr>
+          <tr>
+            <td><b>Şekil</b></td>
+            <td>Belirli şekli vardır</td>
+            <td>Kabın şeklini alır</td>
+            <td>Belirli şekli yoktur</td>
+          </tr>
+          <tr>
+            <td><b>Hacim</b></td>
+            <td>Belirli hacmi vardır</td>
+            <td>Belirli hacmi vardır</td>
+            <td>Belirli hacmi yoktur (bulunduğu yeri doldurur)</td>
+          </tr>
+          <tr>
+            <td><b>Çekim kuvveti</b></td>
+            <td>Çok güçlü</td>
+            <td>Orta</td>
+            <td>Çok zayıf</td>
+          </tr>
+          <tr>
+            <td><b>Sıkıştırılabilir mi?</b></td>
+            <td>Hayır</td>
+            <td>Hayır</td>
+            <td>Evet</td>
+          </tr>
+          <tr>
+            <td><b>Örnek (su)</b></td>
+            <td>Buz</td>
+            <td>Su</td>
+            <td>Buhar</td>
+          </tr>
+        </table>
+        <div class="hafiza">🧠 <b>"Katı = Kilitli, Sıvı = Kayar, Gaz = Gider!"</b> — Tanecik aralığı arttıkça madde daha serbest hareket eder.</div>
+      </div>
+
+      <div class="kart">
+        <h2>📊 Hızlı Karşılaştırma</h2>
+        <p class="detay"><b>Şekil + Hacim kuralı:</b></p>
+        <ul style="margin-left:18px;color:#444;line-height:1.8;font-size:14px;">
+          <li><b>Katı:</b> Hem şekli hem hacmi bellidir → Buz küpü gibi</li>
+          <li><b>Sıvı:</b> Hacmi bellidir ama şekli kabın şeklini alır → Bardaktaki su gibi</li>
+          <li><b>Gaz:</b> Ne şekli ne hacmi bellidir → Odadaki hava gibi her yere yayılır</li>
+        </ul>
+        <div class="hafiza">🧠 <b>"K-K (Katı: ikisi de), S-H (Sıvı: sadece hacim), G-0 (Gaz: hiçbiri)!"</b></div>
+      </div>
+
+      <div class="kart">
+        <h2>🌡️ Erime ve Donma Noktaları Tablosu</h2>
+        <p class="detay">Farklı maddelerin farklı erime/donma noktaları vardır. Su referans alınır (0°C donma, 100°C kaynama).</p>
+        <table class="noktaTablo">
+          <tr><th>Madde</th><th>Donma/Erime (°C)</th><th>Kaynama (°C)</th><th>Not</th></tr>
+          <tr><td>🧊 Su (H₂O)</td><td>0</td><td>100</td><td>Referans madde</td></tr>
+          <tr><td>🧂 Tuz (NaCl)</td><td>801</td><td>1413</td><td>Çok yüksek — sofra tuzu katı</td></tr>
+          <tr><td>🧈 Cıva (Hg)</td><td>-39</td><td>357</td><td>Oda sıcaklığında sıvı metal!</td></tr>
+          <tr><td>🥛 Alkol (etanol)</td><td>-114</td><td>78</td><td>Sudan önce kaynar</td></tr>
+          <tr><td>🫒 Zeytinyağı</td><td>~-6</td><td>~300</td><td>Pişirmede kullanılır</td></tr>
+          <tr><td>⚙️ Demir (Fe)</td><td>1538</td><td>2862</td><td>Endüstride eritilir</td></tr>
+          <tr><td>🧊 Buz (su)</td><td>0</td><td>—</td><td>0°C'de erir</td></tr>
+        </table>
+        <div class="hafiza">🧠 <b>"0 don, 100 kay — su kuralı!"</b> — Diğer maddeler farklı noktalarda erir/kaynar.</div>
+      </div>
+    </div>
+
+    <div id="hafizaAlani" class="hafizaSayfa gizli">
+      <div class="kart"><h3>🔄 EDYB</h3><p>Erime, Donma, Yoğuşma, Buharlaşma</p><div class="hafiza">🧠 <b>"EDYB oku!"</b></div></div>
+      <div class="kart"><h3>☀️❄️ Isı Kuralı</h3><p>İleri: Al | Geri: Ver</p><div class="hafiza">🧠 <b>"İleri Al, geri Ver!"</b></div></div>
+      <div class="kart"><h3>🧊 Katı</h3><p>Yakın tanecik, titreşim, şekil+hacim var</p><div class="hafiza">🧠 <b>"Katı = Kilitli dans!"</b></div></div>
+      <div class="kart"><h3>💧 Sıvı</h3><p>Yakın tanecik, kayma, sadece hacim var</p><div class="hafiza">🧠 <b>"Sıvı = Serbest kayma!"</b></div></div>
+      <div class="kart"><h3>💨 Gaz</h3><p>Uzak tanecik, hızlı hareket, şekil+hacim yok</p><div class="hafiza">🧠 <b>"Gaz = Gözden kaybol!"</b></div></div>
+      <div class="kart"><h3>🌍 BYYT</h3><p>Buharlaşma → Yoğuşma → Yağış → Toplanma</p><div class="hafiza">🧠 <b>"Bu Yağmur Yine Tekrar!"</b></div></div>
+      <div class="kart"><h3>⚖️ Yoğunluk</h3><p>Su=1, Buz=0,9 → Buz yüzer!</p><div class="hafiza">🧠 <b>"0 don, 100 kay, buz yüzer!"</b></div></div>
+      <div class="kart"><h3>🧪 Saf vs Karışım</h3><p>Saf=tek tür, Karışım=birden fazla madde</p><div class="hafiza">🧠 <b>"Saf = Tek, Karışım = Karışık!"</b></div></div>
+      <div class="kart"><h3>🔀 Homojen vs Heterojen</h3><div class="hafiza">🧠 <b>"Homojen = Hepsi one"</b> | <b>"Heterojen = Hepsi farklı"</b></div></div>
+      <div class="kart"><h3>🔧 Ayırma Yöntemleri</h3><div class="hafiza">🧠 <b>"Süz = Katı, Buharlaştır = Sıvı, Mıknatıs = Demir!"</b></div></div>
+      <div class="kart"><h3>📏 Genleşme-Daralma</h3><div class="hafiza">🧠 <b>"Isıt = Genleş, Soğut = Daral!"</b> — Su donunca istisna!</div></div>
+      <div class="kart"><h3>🌡️ Erime-Kaynama</h3><div class="hafiza">🧠 <b>"0 don, 100 kay!"</b> — Su referans madde</div></div>
+    </div>
+
+    <div id="quizAlani" class="gizli"></div>
+  </div>
+
+<script>
+  const slider=document.getElementById("slider");
+  function guncelle(){
+    const t=parseInt(slider.value);
+    document.getElementById("sicaklikYazi").textContent=t+"°C";
+    const hal=document.getElementById("hal"), durum=document.getElementById("durum"), par=document.getElementById("parcaciklar"), tb=document.getElementById("tanecikBilgi");
+    let emoji,ad,metin,diz,tanecikDetay;
+    if(t<=0){ emoji="🧊"; ad="KATI (Buz)";
+      metin="Su 0°C ve altında <b>donar</b> ve buz olur.";
+      diz={col:5,gap:"2px",titre:false};
+      tanecikDetay=`<b>🔬 Katı:</b><ul><li>Tanecikler <b>çok yakın</b>, düzenli</li><li>Sadece <b>titreşir</b></li><li>Belirli <b>şekil</b> ve <b>hacim</b></li></ul>`; }
+    else if(t<100){ emoji="💧"; ad="SIVI (Su)";
+      metin="Su 0°C–100°C arasında <b>sıvı</b> haldedir.";
+      diz={col:5,gap:"6px",titre:true};
+      tanecikDetay=`<b>🔬 Sıvı:</b><ul><li>Tanecikler <b>yakın</b>, kayarak hareket</li><li>Belirli <b>hacim</b>, kabın <b>şeklini</b> alır</li></ul>`; }
+    else { emoji="💨"; ad="GAZ (Su Buharı)";
+      metin="Su 100°C'de <b>kaynar</b> ve buhar olur.";
+      diz={col:7,gap:"16px",titre:true};
+      tanecikDetay=`<b>🔬 Gaz:</b><ul><li>Tanecikler <b>çok uzak</b></li><li><b>Çok hızlı</b> hareket</li><li>Şekil ve hacim <b>yok</b></li></ul>`; }
+    hal.innerHTML=`<span>${emoji}</span><span class="ad">${ad}</span>`;
+    durum.innerHTML=metin+(t===0?" Donma noktası!":t===100?" Kaynama noktası!":"");
+    tb.innerHTML=tanecikDetay;
+    par.style.gridTemplateColumns=`repeat(${diz.col},15px)`; par.style.gap=diz.gap; par.innerHTML="";
+    for(let i=0;i<diz.col*4;i++){ const d=document.createElement("div"); d.className="p"+(diz.titre?" titre":""); if(diz.titre) d.style.animationDelay=(Math.random()*0.5)+"s"; par.appendChild(d); }
+  }
+  slider.addEventListener("input",guncelle); guncelle();
+
+  const donguDetaylar={
+    buhar:"<b>1. Buharlaşma:</b> Güneş suları ısıtır. Su tanecikleri enerji alarak gaz haline geçer. Deniz, göl, nehir ve topraktan su buharlaşır.",
+    yogus:"<b>2. Yoğuşma:</b> Su buharı yükseldikçe soğur. Tanecikler yakınlaşır ve su damlacıkları oluşur — bulutlar meydana gelir.",
+    yagis:"<b>3. Yağış:</b> Bulutlardaki su damlacıkları birleşir ve ağırlaşır. Yağmur, kar veya dolu olarak yere düşer.",
+    topla:"<b>4. Toplanma:</b> Yağan sular nehirlere, göllere, yeraltı sularına akar ve tekrar denize ulaşır. Döngü başa döner.",
+    trans:"<b>Transpirasyon:</b> Bitkiler yapraklarından su buharlaştırır. Ormanlar buharlaşmayı artırır — yağmur oluşumuna katkı sağlar."
+  };
+  document.querySelectorAll(".svgDongu .adim").forEach(g=>{
+    g.addEventListener("click",()=>{
+      document.getElementById("donguDetay").innerHTML=donguDetaylar[g.dataset.dongu];
+    });
+  });
+
+  document.getElementById("suKutu").addEventListener("click",()=>{
+    document.getElementById("yogunAciklama").innerHTML="<b>💧 Su (yoğunluk ≈ 1,0):</b> Sıvı su tanecikleri birbirine yakındır. Referans değer 1 kabul edilir. Ağır maddeler suda batar (demir, taş).";
+  });
+  document.getElementById("buzKutu").addEventListener("click",()=>{
+    document.getElementById("yogunAciklama").innerHTML="<b>🧊 Buz (yoğunluk ≈ 0,9):</b> Donunca su genleşir, tanecikler arası boşluk artar. Buz sudan daha az yoğundur — bu yüzden suda yüzer! Bu sayede göller donunca balıklar altta yaşamaya devam eder.";
+  });
+
+  const ornekler=[
+    {e:"🧊",ad:"Buzun erimesi",etiket:"ERİME",ac:"Katı → sıvı. Isı alır.",detay:"Buz tanecikleri ısı alınca su olur."},
+    {e:"💧",ad:"Çamaşırın kuruması",etiket:"BUHARLAŞMA",ac:"Sıvı → gaz. Isı alır.",detay:"Güneş su taneciklerine enerji verir."},
+    {e:"🪟",ad:"Cama buğu",etiket:"YOĞUŞMA",ac:"Gaz → sıvı. Isı verir.",detay:"Su buharı soğuk camda damlacık olur."},
+    {e:"❄️",ad:"Suyun donması",etiket:"DONMA",ac:"Sıvı → katı. Isı verir.",detay:"0°C'de buz kristalleri oluşur."},
+    {e:"🌬️",ad:"Naftalin",etiket:"SÜBLİMLEŞME",ac:"Katı → gaz.",detay:"Eriyip akmadan gaz olur."},
+    {e:"🍳",ad:"Tavada kaynama",etiket:"BUHARLAŞMA",ac:"100°C'de buhar çıkar.",detay:"Isı tanecikleri koparır."},
+    {e:"🌨️",ad:"Kar yağması",etiket:"KIRAĞILAŞMA",ac:"Gaz → katı.",detay:"Su buharı buz kristaline dönüşür."},
+    {e:"💦",ad:"Terleme",etiket:"BUHARLAŞMA",ac:"Derideki su buharlaşır.",detay:"Vücut serinler."}
+  ];
+  const oeb=document.getElementById("ornekler");
+  ornekler.forEach(o=>{
+    const d=document.createElement("div"); d.className="ornek";
+    d.innerHTML=`<span class="e">${o.e}</span><div><div class="ad2">${o.ad}</div><span class="etiket">${o.etiket}</span><div class="ac">${o.ac}</div><div class="ac detayEk" style="display:none;margin-top:6px;color:#14688a">${o.detay}</div></div>`;
+    d.addEventListener("click",()=>{ const det=d.querySelector(".detayEk"); det.style.display=det.style.display==="none"?"block":"none"; });
+    oeb.appendChild(d);
+  });
+
+  const sorular=[
+    {s:"Su kaç derecede donar?",c:["-10°C","0°C","50°C","100°C"],d:1,ac:"Su deniz seviyesinde 0°C'de donar.",ht:"0 don, 100 kay!"},
+    {s:"Buzun suya dönüşmesine ne denir?",c:["Donma","Erime","Buharlaşma","Yoğuşma"],d:1,ac:"Katıdan sıvıya geçiş erimedir. Isı alır.",ht:"EDYB — E = Erime!"},
+    {s:"Çamaşırın kuruması hangi olaydır?",c:["Donma","Yoğuşma","Buharlaşma","Erime"],d:2,ac:"Sıvı su gaz haline geçer.",ht:"EDYB — B = Buharlaşma!"},
+    {s:"Cama nefes verince buğu olması?",c:["Erime","Yoğuşma","Donma","Süblimleşme"],d:1,ac:"Su buharı soğuyunca sıvı damlacık olur.",ht:"EDYB — Y = Yoğuşma!"},
+    {s:"Katı haldeki tanecikler nasıl hareket eder?",c:["Çok hızlı","Sadece titreşir","Kayarak akar","Uçar gider"],d:1,ac:"Katı tanecikler yerinde titreşir.",ht:"Katı = Kilitli dans!"},
+    {s:"Gaz halinde tanecikler arası mesafe?",c:["Çok yakın","Orta","Çok uzak","Yok"],d:2,ac:"Gaz tanecikleri birbirinden çok uzaktır.",ht:"Gaz = Gözden kaybol!"},
+    {s:"Su döngüsünün ilk adımı?",c:["Yağış","Toplanma","Buharlaşma","Yoğuşma"],d:2,ac:"Güneş suları ısıtır, buharlaşma başlar.",ht:"BYYT — B ilk!"},
+    {s:"Bulutların oluşması hangi olay?",c:["Buharlaşma","Erime","Yoğuşma","Donma"],d:2,ac:"Su buharı soğuyunca bulut oluşur.",ht:"BYYT — Y = bulut!"},
+    {s:"Katıdan gaza doğrudan geçiş?",c:["Erime","Süblimleşme","Donma","Yoğuşma"],d:1,ac:"Naftalin erimeden gaz olur.",ht:"Süblimleşme = atlayarak geçer!"},
+    {s:"Sıvı halde maddenin özelliği?",c:["Belirli şekli vardır","Hacmi yoktur","Kabın şeklini alır","Tanecikler çok uzak"],d:2,ac:"Sıvının hacmi vardır, kabın şeklini alır.",ht:"Sıvı = Serbest kayma!"},
+    {s:"Buz neden suda yüzer?",c:["Buz daha yoğundur","Buz daha az yoğundur","Buz sıvıdır","Buz gazdır"],d:1,ac:"Buz yoğunluğu (0,9) sudan (1,0) küçüktür — yüzer!",ht:"Buz=0,9, Su=1 → yüzer!"},
+    {s:"Saf madde hangisidir?",c:["Deniz suyu","Hava","Saf su (H₂O)","Çay"],d:2,ac:"Saf su sadece su taneciklerinden oluşur.",ht:"Saf = Tek tür tanecik!"},
+    {s:"Homojen karışım hangisidir?",c:["Salata","Toprak","Şekerli su","Demir + kum"],d:2,ac:"Şekerli su her yerde aynı görünür — homojen.",ht:"Homojen = Hepsi one!"},
+    {s:"Demir tozu + kum nasıl ayrılır?",c:["Süzme","Mıknatıs","Buharlaştırma","Damıtma"],d:1,ac:"Demir mıknatısa yapışır.",ht:"Mıknatıs = Demir çek!"},
+    {s:"Tuzlu sudan tuz elde etmek için?",c:["Süzme","Mıknatıs","Buharlaştırma","Yoğuşma"],d:2,ac:"Su buharlaşır, tuz kalır.",ht:"Buharlaştır = Sıvı git!"},
+    {s:"Madde ısıtılınca ne olur?",c:["Daralır","Genleşir","Değişmez","Donar"],d:1,ac:"Isıtılınca tanecikler arası mesafe artar — genleşme.",ht:"Isıt = Genleş!"},
+    {s:"Su kaç derecede kaynar?",c:["0°C","50°C","100°C","200°C"],d:2,ac:"Deniz seviyesinde su 100°C'de kaynar.",ht:"0 don, 100 kay!"},
+    {s:"Heterojen karışım hangisidir?",c:["Hava","Tuzlu su","Yağ + su","Şekerli su"],d:2,ac:"Yağ ve su birbirine karışmaz — ayrı fazlar görünür.",ht:"Heterojen = farklı görünür!"},
+    {s:"Su döngüsünde yağmur hangi adımdır?",c:["Buharlaşma","Yoğuşma","Yağış","Toplanma"],d:2,ac:"Bulutlardan yere düşen su = yağış.",ht:"BYYT — Y = Yağış!"},
+    {s:"Çamurlu su temizlemek için hangi yöntem?",c:["Mıknatıs","Süzme","Buharlaştırma","Damıtma"],d:1,ac:"Katı tortu süzgeçle ayrılır.",ht:"Süz = Katı ayır!"}
+  ];
+  let qi=0,qskor=0;
+  const quizAlani=document.getElementById("quizAlani");
+
+  function quizGoster(){
+    if(qi>=sorular.length){ quizBitir(); return; }
+    const q=sorular[qi];
+    quizAlani.innerHTML=`<div class="quizKart">
+      <div class="ust"><span>Soru ${qi+1}/${sorular.length}</span><span>⭐ ${qskor}</span></div>
+      <div class="soru">${q.s}</div>
+      <div class="secenekler">${q.c.map((c,i)=>`<button data-i="${i}">${c}</button>`).join("")}</div>
+      <div class="quizAciklama" id="qAc"></div></div>`;
+    quizAlani.querySelectorAll(".secenekler button").forEach(b=>b.addEventListener("click",()=>quizCevap(+b.dataset.i,q)));
+  }
+  function quizCevap(s,q){
+    const b=quizAlani.querySelectorAll(".secenekler button"); b.forEach(x=>x.disabled=true);
+    const acEl=document.getElementById("qAc");
+    if(s===q.d){ qskor+=10; b[s].classList.add("dogru"); }
+    else { b[s].classList.add("yanlis"); b[q.d].classList.add("dogru"); }
+    acEl.innerHTML=`<b>📖 Açıklama:</b> ${q.ac}<div class="hafiza" style="margin-top:8px">🧠 <b>Hafıza tüyosu:</b> ${q.ht}</div>`;
+    acEl.classList.add("goster");
+    setTimeout(()=>{ qi++; quizGoster(); }, 2200);
+  }
+  function quizBitir(){
+    const tam=sorular.length*10, oran=Math.round(qskor/tam*100);
+    quizAlani.innerHTML=`<div class="quizKart"><div class="bitis"><h2 style="color:#14688a">Quiz Bitti!</h2>
+      <div class="skor">${qskor}/${tam}</div>
+      <p style="margin:10px 0;font-size:18px;font-weight:700">${oran>=80?"Harikasın! 🏆":oran>=50?"İyi iş! 👏":"Tekrar gözden geçir 📚"}</p>
+      <div class="hafiza" style="text-align:left">🧠 <b>EDYB + BYYT + Yoğunluk</b> — Üç konuyu birlikte tekrar et!</div>
+      <button class="btn" id="quizTekrar">🔄 Tekrar Oyna</button></div></div>`;
+    document.getElementById("quizTekrar").addEventListener("click",()=>{ qi=0; qskor=0; quizGoster(); });
+  }
+
+  const alanlar=["ogrenAlani","karisimAlani","ozellikAlani","hafizaAlani","quizAlani"];
+  const sekmeMap={sekOgren:"ogrenAlani",sekKarisim:"karisimAlani",sekOzellik:"ozellikAlani",sekHafiza:"hafizaAlani",sekQuiz:"quizAlani"};
+  Object.keys(sekmeMap).forEach(id=>{
+    document.getElementById(id).addEventListener("click",e=>{
+      Object.keys(sekmeMap).forEach(s=>document.getElementById(s).classList.remove("aktif"));
+      e.target.classList.add("aktif");
+      alanlar.forEach(a=>document.getElementById(a).classList.add("gizli"));
+      document.getElementById(sekmeMap[id]).classList.remove("gizli");
+      if(id==="sekQuiz"){ qi=0; qskor=0; quizGoster(); }
+    });
+  });
+</script>
+</body>
+</html>
